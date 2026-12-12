@@ -56,12 +56,7 @@ DSP would calculate acoustic features; ML would suggest sound categories. An ada
 
 A credible prototype would compare a small number of creator setups with real passive capture, camera-assisted manual mapping, adaptive prompts, and curated coaching. It aims to help users try low-cost or no-purchase changes and avoid decisions based on unexplained scores. No user benefit or audio-quality gain has been demonstrated.
 
-| Judging criterion | Proposed case |
-| --- | --- |
-| Innovation · 25% | An integrated creator decision loop driven by evidence and uncertainty |
-| Mobile relevance · 25% | Meaningful audio, camera, motion, and local inference roles, with capability fallbacks |
-| Feasibility · 25% | Bounded passive MVP; advanced spatial and active analysis deferred |
-| Real-world impact · 25% | Practical setup decisions for creators working with constrained rooms and budgets |
+
 
 Phone response, automatic gain control, ambient changes, and positioning limit accuracy. Uncalibrated levels would use dBFS, not dB SPL or dBA. EchoMap would identify a supported choice among tested candidates, not certify the globally best position. It would not replace professional acoustic equipment.
 
