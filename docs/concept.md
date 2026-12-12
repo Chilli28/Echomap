@@ -1,68 +1,79 @@
-# Product concept
+# Creator product concept
 
 **EchoMap — Adaptive Acoustic Intelligence**  
 **Status: Concept / Proposed · Round 1 idea submission**
 
-## Problem and audience
+## Audience and problem
 
-People often describe a room as “noisy,” “echoey,” or “hard to hear in” without knowing whether to investigate background noise, seating position, or reflective surfaces. Those descriptions are useful starting points but do not establish an acoustic diagnosis.
+EchoMap would help content creators improve an existing recording setup within their space, equipment, and budget. A new microphone does not remove room noise or establish where to record. The intended audience may lack the acoustic knowledge or resources to commission professional analysis.
 
-| Initial user | Scenario | Decision EchoMap would support |
+| Primary user | Recording need | Decision to support |
 | --- | --- | --- |
-| Teacher or classroom coordinator | Speech is harder to follow in some seats | Compare locations and investigate competing noise |
-| Meeting-room manager | Conversations are tiring or distracting | Check repeatable patterns and trial a practical change |
-| Small studio operator | Listening conditions vary across the room | Compare positions before purchasing treatment |
+| YouTuber or Instagram / short-form creator | Talking-head video in a shared room | Compare acoustics alongside framing and available space |
+| Podcaster | Repeatable spoken-word capture | Compare feasible participant and microphone arrangements |
+| Voiceover artist | Quiet, consistent speech recording | Investigate background conditions and trial microphone placement |
+| Independent musician or home recording enthusiast | Singing or instrument capture | Compare setups while retaining creative preferences |
 
-The initial focus is small indoor spaces and relative comparisons within a session. Sound isolation certification, hearing-safety assessment, and professional studio commissioning are outside scope.
+India is an important intended market. Local processing, INR budget entry, and no-purchase suggestions would be initial design choices. Language support, equipment availability, and willingness to use the workflow need user research; no market-size or traction claim is made.
 
-## Proposed journey
+## Proposed creator journey
 
-1. **Set a goal.** Choose a room and describe the concern, such as distracting noise during lessons.
-2. **Establish a map.** Sketch a room outline and mark listening areas, doors, and windows. Camera assistance and AR positioning would be optional enhancements.
-3. **Take a baseline.** Follow prompts to hold the phone still, keep its microphone unobstructed, and capture ambient audio. Record occupancy and relevant room conditions.
-4. **Review quality.** EchoMap would flag clipping, movement, unstable background conditions, and uncertain positioning. A poor sample would trigger a repeat rather than a stronger claim.
-5. **Follow the next useful step.** The app would suggest a specific location or repeat and explain what question that measurement could answer.
-6. **Review the diagnosis.** See observations, likely explanations, conflicting evidence, and unresolved questions on a simple spatial view.
-7. **Try an intervention.** Choose a reversible action and, in a later comparison feature, repeat the same protocol under comparable conditions.
+1. **Define the recording goal.** Choose talking-head video, voiceover, podcast, singing, or instrument recording. Enter microphone type and connection, participant or source positions, camera/framing constraints, available furnishings, budget, and practical restrictions.
+2. **Scan and confirm the space.** Use CameraX imagery as a guide to trace approximate boundaries, mark major visible surfaces and noise-source hypotheses, and select a few candidate setups. The user confirms the map. Manual entry works without camera access. Ordinary imagery does not supply reliable absorption coefficients or perfect reconstruction.
+3. **Survey candidate setups.** Hold the phone consistently and capture ambient audio. Record position, orientation, source/receiver arrangement, occupancy, and device settings. Optional repeatable trial recordings can help assess a proposed change but are not calibrated room tests.
+4. **Follow adaptive guidance.** Repeat unreliable samples or investigate a candidate likely to change the decision. Each prompt states why it matters and accepts skip or stop.
+5. **Use the Recording Position Optimizer.** Compare eligible evidence, trade-offs, and setup constraints. Recommend a tested candidate only when evidence supports it; otherwise show a tie, partial comparison, or insufficient evidence.
+6. **Review the AI Setup Coach.** See actions grounded in measurements and separately labeled general acoustic guidance. Prefer reversible, no-purchase steps before optional treatment suggestions.
+7. **Review the report and remeasure.** Keep the recommended tested position, alternatives, measurements, quality flags, confidence, microphone suggestions, and budget-conscious actions together. Before/after sections appear only after compatible repeat captures exist.
+
+## Purpose-aware comparison
+
+Purpose would change comparison priorities, not manufacture new measurements. Spoken-word modes could prioritize stable background conditions and consistent source-to-microphone arrangement; talking-head mode must also preserve framing. Podcast mode must account for multiple talkers and microphone pickup patterns. Singing and instrument modes would ask about the source and desired room character rather than assume the driest sound is always preferred.
+
+The MVP would compare ambient spectra, digital RMS levels, temporal variation, and repeatability under compatible capture conditions. It would not infer recording fidelity, intelligibility, or reverberation from those features alone. Unsupported criteria would show **not assessed**. The [architecture](technical-architecture.md) defines eligibility and ranking.
+
+A candidate is a **setup**, not merely a point: it includes the performer, phone or microphone position, orientation, and constraints. Phone-only surveys cannot predict an external microphone's frequency response, directivity, or recording chain. Placement advice for external equipment would remain general until checked with the actual setup. Orientation advice would require comparable controlled trials; a single microphone sample cannot locate a noise source direction.
 
 ## Adaptive Acoustic Intelligence
 
-The core differentiator is **choosing what to measure next based on uncertainty**. A fixed tour collects points in a preset order. EchoMap would instead consider the quality and coverage of existing observations, disagreements between them, and the effort required for another sample.
+**Illustrative voiceover session:** A creator selects a desk setup and an interior setup. The desk capture has unstable noise. EchoMap would request a repeat there before treating the difference as spatial. If compatible repeats still differ, it could request another interior sample or a user-confirmed fan-on/fan-off comparison where practical. A sound-category suggestion alone would not prove that a fan caused the problem.
 
-**Illustrative classroom investigation:**
+New evidence would update both the comparison and the next prompt. If the difference remains within repeat variation, the optimizer would present a tie and let space or framing constraints decide. If the session stops early, the report would retain uncertainty rather than force a winner.
 
-- An initial sample suggests machinery-like noise, but classification is uncertain.
-- The system requests a repeat at the same point to check whether the pattern persists.
-- If it persists, it asks for a comparison nearer a suspected boundary and at an interior listening position, keeping phone orientation and room conditions comparable.
-- If observations support a spatial difference, it presents that pattern. It does not claim the phone has located a source or proven transmission through the boundary.
-- It suggests checking a plausible source or making a reversible seating change, then measuring again. If evidence conflicts, it requests clarification or reports an inconclusive result.
+This combines purpose-aware setup selection, evidence-driven sampling, and budget-aware coaching. It is the intended product differentiation, not a claim that sound meters, room analysis, or placement advice are new inventions.
 
-The future MVP would use a transparent scoring policy, not a trained reinforcement-learning agent. The [architecture](technical-architecture.md) describes selection and stopping rules.
+## AI Setup Coach and final report
 
-## Experience and proposed features
+Each proposed action would carry one of two labels:
 
-The primary screen would show a room plan, measured points, quality indicators, and one next action. A prompt such as “Repeat here: the last sample changed substantially” would connect guidance to a reason. Users could skip inaccessible locations or stop at any time.
+- **Evidence-linked:** identifies observation IDs, a supported finding, confidence limitations, an action, and how to check it. For example, investigate a user-identified device after a repeatable on/off comparison supports a contribution.
+- **General guidance:** explains a plausible experiment without presenting it as a measured cause. Examples include trialing more distance from a nearby wall, adjusting microphone distance for its pickup pattern, or testing low-cost absorption at a suspected reflection point. The app would not claim it measured that reflection point from a photo or ambient spectrum.
 
-Spatial color would describe only the selected metric. Unsampled areas would remain blank in the MVP. Future interpolation would be labeled **estimated**, with sparse coverage visible rather than hidden by a smooth heatmap.
+Budgets would filter optional interventions without inventing prices or guaranteeing improvement. Available blankets, curtains, or other furnishings could be user-confirmed trial resources, not assigned assumed absorption performance.
 
-Every result would use a consistent evidence vocabulary:
+The final report would include the goal and equipment; a map of tested setups; recommended and alternative positions; a measurement table with units and conditions; problem indicators and unresolved questions; separate confidence dimensions; microphone placement or orientation suggestions with evidence status; low-cost actions; and valid before/after observations. It would avoid a universal “audio quality” score. Unsampled areas would remain blank in the MVP.
 
-| Label | Meaning | Example |
+| Evidence label | Meaning | Example |
 | --- | --- | --- |
-| **Measured** | A quantity derived directly from a recording, with units and capture conditions | Digital RMS level in dBFS |
-| **Estimated** | An inference or approximation with assumptions | Likely sound category or interpolated spatial value |
-| **Simulated** | A hypothetical outcome under explicitly chosen assumptions | Possible effect of assumed added absorption |
+| **Measured** | Derived directly from a recording with documented units and conditions | Digital RMS level in dBFS |
+| **Estimated** | An inference or approximation | Sound category, candidate ranking, or validated decay estimate |
+| **Simulated** | A hypothetical result under declared assumptions | Future treatment scenario |
 
-Confidence would combine separate views of capture quality, spatial coverage, and inference reliability. Early confidence labels would be heuristic indicators, not calibrated probabilities of correctness. “Insufficient evidence” would be a normal outcome.
+Capture quality, coverage, and inference reliability would be shown separately. Early confidence labels would be heuristic, not calibrated probabilities. Reverberation and early reflections would remain unassessed in the passive MVP; future indicators would need an appropriate validated protocol.
 
-Recommendations would include supporting observations, a plausible explanation, an inexpensive action, and a way to reassess it. EchoMap would avoid guaranteed improvement percentages or treatment prescriptions unsupported by measurements. Complex or persistent problems would warrant professional evaluation.
+## Benefits, privacy, and assumptions
 
-## Expected benefits and boundaries
+Expected benefits are a clearer recording decision, fewer arbitrary experiments, and better-informed spending. These remain hypotheses. The workflow assumes accessible candidates, permission to record, comparable conditions, and user confirmation of setup constraints. It would process locally, avoid retaining raw audio or camera frames by default, and allow profile deletion. Optional saved trial audio would require explicit choice.
 
-EchoMap aims to make room investigation more understandable, reduce unstructured sampling, and help users prioritize practical experiments. No user study or efficiency improvement has been demonstrated.
+## Future modes, after the creator workflow
 
-The concept assumes user permission, accessible measurement points, and reasonably stable conditions during comparisons. Speech intelligibility cannot be established from an ambient spectrum or sound-category label alone. Reflective material appearance does not establish absorption coefficients. Moving people, microphone processing, phone orientation, and inaccurate maps can all undermine interpretation.
+| Future extension | Additional requirements |
+| --- | --- |
+| Meeting Room Optimization | Conference microphone placement, multi-talker speech capture, and acoustic-comfort validation |
+| Home Theatre Optimization | Listening-position comparisons, speaker-placement assistance, and suitable excitation protocols |
+| Theatre Seat Intelligence | Venue-level or multi-position acoustic data, venue information, and spatial coverage; a single phone recording cannot reliably rank theatre seats |
+| Educational Spaces | Classroom noise, reverberation, and speech-intelligibility assessment using validated methods |
 
-The proposed experience would process sound locally, avoid retaining raw audio by default, request camera use only when needed, and allow deletion of room profiles. It would not require recording or transcribing conversations.
+These would reuse profiles and evidence handling with different evaluation policies. They are not equal-priority hackathon audiences or part of the creator MVP.
 
 [Repository overview](../README.md) · [Technical architecture](technical-architecture.md) · [Feasibility](feasibility.md)

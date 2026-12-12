@@ -1,70 +1,79 @@
 # Feasibility and future prototype plan
 
-**Status: Concept / Proposed · Round 1 evaluates the idea only.** No Android implementation, accuracy study, benchmark, or user test has been completed here.
+**Status: Concept / Proposed · Round 1 idea submission.** No application, classifier validation, acoustic benchmark, or creator study has been completed.
 
-## Achievable demonstration scope
+## Credible creator MVP
 
-A future hackathon prototype should demonstrate one complete investigation in a small room, using one primary Android device and a fallback device if available. Scope would depend on team size, event duration, and device access; the sequence below is a priority order, not a delivery guarantee.
+The future hackathon demonstration would cover one creator room and a small number of feasible setups—for example, two or three, as a proposed scope rather than an evaluation result. Priorities below are not a delivery guarantee; event duration, team capacity, and device access remain unknown.
 
-| Minimum viable product | Evidence a future demo should show |
+| MVP capability | Genuine behavior to demonstrate |
 | --- | --- |
-| Manual 2D room plan and labeled points | Each observation attached to an explicit location |
-| AudioRecord passive capture and deterministic DSP | Real spectra, digital levels, clipping and movement flags |
-| Small on-device sound classifier | Actual inference with uncertainty and abstention; supported classes stated |
-| Adaptive measurement policy | A poor sample triggers a repeat; new valid evidence changes the suggested point |
-| Evidence-linked findings and curated recommendations | Every suggestion traces to observations and includes limitations |
-| Local room-profile storage and template explanations | Core flow works without a cloud API |
+| Purpose and constraints | Select talking-head, voiceover, podcast, singing, or instrument recording; enter equipment and budget |
+| Simplified spatial representation | Camera-assisted, user-confirmed outline and setup markers; manual fallback |
+| Ambient audio survey | Real AudioRecord capture, FFT features, digital levels, temporal variation, and quality flags |
+| Recording Position Optimizer | Compare eligible repeated observations across candidates; show a supported choice, tie, or insufficient evidence |
+| Adaptive guidance | Rejected samples trigger repeats; uncertainty changes the suggested next measurement |
+| AI Setup Coach | Actual validated on-device classification combined with evidence rules and separately labeled general guidance |
+| Confidence-aware dashboard and report | Goal, setup map, measurements, alternatives, placement suggestions, and evidence limits |
+| Local persistence and remeasurement | Offline profiles and basic before/after tables when matched observations exist |
 
-If classifier validation cannot be completed, demonstrate DSP and adaptive guidance honestly as a partial prototype. Do not substitute hardcoded classes while claiming working ML. Relative observations and transparent next-step selection are more achievable than calibrated sound-level or reverberation claims.
+The MVP would support the purpose choices through explicit priorities and constraints, while validating the first demonstration around a simple spoken-word creator scenario. It would not claim equal validation across multi-person podcasts, singing, and all instruments.
 
-## Stretch features
+A passive survey can support **background-condition comparisons**. It cannot establish the best overall recording sound or quantify reflections. The dashboard would show those criteria as **not assessed**, and ask users to trial the actual microphone setup before relying on broader placement advice.
 
-- Camera-assisted layout and ARCore positioning with tracking-quality checks.
-- Controlled AudioTrack excitation and exploratory room-response estimates on validated devices.
-- Explicitly estimated spatial interpolation with coverage and uncertainty overlays.
-- Before/after comparison with matched positions, orientation, capture route, and documented room conditions.
-- Simplified what-if simulations with editable assumptions and no claimed improvement guarantee.
+## Stretch scope
+
+- AR overlays, pose-assisted placement, and more advanced room reconstruction.
+- Controlled AudioTrack sweeps and validated reverberation or early reflection indicators.
+- Acoustic intervention simulation with declared assumptions and sensitivity, not physics-accurate prediction.
+- Multiple cooperating phones, requiring clock synchronization, device-response handling, and known source/receiver geometry.
+- More sophisticated spatial analysis or interpolation with visible uncertainty.
 - Optional generative explanations constrained to approved findings.
 
-## Compatibility and accuracy constraints
+Exact material recognition, professional calibration across arbitrary phones, perfect RT60, and guaranteed audio-quality gains are not commitments. Professional acoustic measurement equipment remains necessary for qualified assessments.
 
-The minimum flow would require microphone access and supported local audio capture. Camera denial, missing ARCore, or unavailable Depth support would fall back to manual mapping. Speaker excitation would remain optional. Actual support must be tested on the chosen iQOO model rather than inferred from brand or marketing specifications. The [architecture](technical-architecture.md) links official platform documentation.
+## Technical risks and mitigation
 
-**Calibration is a prerequisite for absolute claims.** Raw digital amplitude is not sound pressure. A reference-level offset alone does not correct microphone frequency response; correction must account for device, route, orientation, and applicable frequency range. Uncalibrated comparisons would use compatible settings within a session and disclose possible processing differences. Even those comparisons need repeatability checks.
-
-Phone speakers are not calibrated broadband sources. Insufficient output at some frequencies, speaker/microphone coupling, and background noise may prevent a usable decay measurement. RT60 should be omitted from the MVP. Later estimates would require a validated protocol, sufficient signal-to-noise and decay range, and comparison with suitable reference equipment; no professional-grade accuracy is promised.
-
-## Risks and mitigations
-
-| Risk | Consequence | Proposed mitigation |
+| Risk or unresolved assumption | Effect | Proposed mitigation |
 | --- | --- | --- |
-| AGC or undocumented audio processing | Apparent spatial changes may be capture artifacts | Check available capture modes, record configuration, flag uncertainty, limit comparisons |
-| Ambient noise, occupancy, or motion changes | Samples become incomparable | Capture context, check stability, repeat measurements, show dispersion |
-| Microphone response and orientation vary | Spectral bias and misleading level differences | Standardize handling; validate devices and routes; avoid unsupported absolute units |
-| Classifier encounters unfamiliar sound | Incorrect cause suggestion | Validate representative recordings; abstain; retain alternative explanations |
-| Sparse samples or position drift | False precision in a heatmap | Show measured points first; retain position uncertainty; offer manual correction |
-| Policy selects redundant points | Extra effort without useful evidence | Explain each step, allow skip/stop, compare against a fixed sampling route |
-| Recommendation implies causation | User buys ineffective treatment | Link evidence, state assumptions, favor reversible trials, escalate complex cases |
-| Audio privacy or device resource load | Reduced trust or an unusable session | Local features by default, explicit retention, short sessions, device profiling |
+| AGC or undocumented processing | Ambient differences may reflect capture behavior | Check supported sources; retain settings; repeat samples; mark incomparable data |
+| Microphone response, case, orientation, or route changes | Biased spectral and level comparisons | Standardize handling and route; validate target devices; avoid unsupported absolute units |
+| Noise or source variability between captures | False position preference | Record conditions, repeat close candidates, track dispersion, allow inconclusive ranking |
+| External microphone differs from phone | Survey recommendation may not transfer to a final recording | Label general guidance; confirm with the actual microphone and source arrangement |
+| Camera geometry or pose uncertainty | Incorrect placement or false precision | User-confirmed map, uncertainty, manual fallback; no assumed material properties |
+| Classifier domain mismatch | Incorrect source or scene suggestion | Representative validation, supported classes, unknown-input tests, abstention |
+| Ranking weights obscure trade-offs | An arbitrary winner appears authoritative | Show per-metric comparisons, missing criteria, purpose preferences, and ties |
+| Budget advice lacks local price data | Unrealistic purchase suggestions | Prefer no-purchase trials; use user-entered budgets and resources; avoid invented prices |
+| Privacy, latency, or battery constraints | Low trust or unusable sessions | Local features by default, optional retention, bounded captures, real-device profiling |
 
-Capture quality, spatial coverage, and inference reliability should be reported separately. Early confidence indicators would be heuristic, not validated probabilities.
+**Calibration:** digital RMS in dBFS is not SPL. A reference offset does not correct frequency response. Absolute SPL/dBA claims would require appropriate calibration, frequency/route validation, and reference comparison. Even uncalibrated relative differences require compatible gain and repeatability checks.
+
+**Speaker limitations:** phone bandwidth, nonlinear response, direct coupling, timing, and background noise can make room-response extraction unreliable. Moving a phone moves source and receiver together. Later active analysis would need a validated configuration and usable decay range; the passive MVP would omit RT60 and early-reflection measurements.
+
+**Evidence labels:** **Measured** values come from recordings with units and conditions; **Estimated** values include ML interpretations and candidate rankings; **Simulated** values describe hypothetical outcomes under stated assumptions. Simulations would remain outside the MVP.
+
+**Confidence:** capture quality, coverage, and inference reliability would remain separate. Early labels are heuristic, not calibrated probabilities or guarantees. A clear “insufficient evidence” result is part of the product.
 
 ## Genuine implementation versus illustrative material
 
-**Implement genuinely in a future MVP:** capture, quality flags, DSP features, point storage, on-device inference if validated, candidate scoring, and changing next-step prompts. A future demonstration should show both a successful observation and an inconclusive or rejected one.
+Implement capture, features, mapping, comparison rules, adaptive prompts, local persistence, and evidence-linked reports genuinely in a future prototype. On-device inference must actually run and be validated before calling the AI portion functional. If model validation is incomplete, demonstrate a partial DSP-and-guidance prototype and state the missing ML capability.
 
-**May be mocked if clearly labeled:** an AR walkthrough, a polished future report, and hypothetical treatment scenarios. Display “Illustrative mockup — not measured” on such material. Synthetic inputs used to exercise a policy should be identified as synthetic, never presented as room recordings. Keep mocked screens separate from evidence produced by the live capture path.
+AR walkthroughs, future multi-phone views, and hypothetical treatment scenarios may be mocked only with a visible **Illustrative mockup — not measured** label. Policy tests can use explicitly labeled synthetic data. A mock screen must not masquerade as a live result. Before/after numbers must come from actual compatible captures; empty report sections should remain empty until those captures exist.
 
-**Defer:** professional SPL certification, robust RT60 estimation across phones, full 3D acoustic simulation, automatic material-property recognition, and guaranteed source localization. EchoMap would not replace professional acoustic equipment or establish regulatory compliance.
+## Proposed phases and validation gates
 
-## Phased plan and validation gates
+1. **Round 1 concept.** Present this creator-first workflow and its evidence boundaries. Resolve assumptions without presenting implementation as complete.
+2. **Capture and spatial baseline.** Build purpose entry, CameraX-assisted manual mapping, passive capture, DSP, and storage. Check repeats at a stationary point, denied permissions, route changes, and interrupted capture on the chosen iQOO device.
+3. **Candidate comparison and adaptation.** Implement eligibility gates, transparent preferences, ties, and next-step scoring. Exercise labeled synthetic cases, then consented real creator setups. Check whether unreliable evidence triggers repeats and uncertainty changes prompts. Compare with a fixed route before claiming efficiency gains.
+4. **AI coach and report.** Select a licensed on-device classifier; evaluate representative recordings and unknown inputs. Trace every evidence-linked recommendation to observations. Verify the full local workflow without a cloud API and matched before/after handling.
+5. **Creator pilot and selective stretch work.** Trial the actual microphone chain, collect user feedback, profile device resources, and assess whether users understand confidence. Add AR or active analysis only after the baseline works. Reference instrumentation and acoustic expertise would precede stronger calibration claims.
 
-1. **Round 1 — concept submission.** Deliver these documents and the workflow diagram. Identify open assumptions without claiming implementation.
-2. **Capture baseline.** Build the manual map, real audio capture, quality checks, DSP, and local storage. Verify repeatability at a stationary point and correct behavior on denied permissions or interrupted capture.
-3. **Adaptive investigation.** Implement candidate scoring and evidence-linked recommendations. Replay labeled synthetic scenarios and then collect consented real-room sessions. Check whether prompts address poor samples and spatial gaps; compare effort and coverage against a fixed route without claiming superiority before evaluation.
-4. **On-device interpretation.** Select a licensed model and validate supported classes on representative phone recordings. Record errors, unknown-input handling, and latency on the target device. Require actual offline inference before calling the AI portion functional.
-5. **Pilot and extend selectively.** Evaluate a classroom or meeting room with permission. Use suitable reference instrumentation and acoustic expertise before introducing calibrated metrics. Profile device resources, assess recommendation usefulness, and add AR or active measurements only if validation supports them.
+Evaluation would separate feature repeatability, classifier errors and abstention, candidate-ranking stability, usefulness of adaptive prompts, and creator understanding. Targets and protocols must precede tests. No numerical results, improvement percentages, or user traction are reported.
 
-Evaluation would separate **measurement repeatability**, **classification quality**, **guidance usefulness**, and **user understanding**. Targets and protocols must be defined before testing; this repository reports no numerical results. The potential impact is a more accessible first investigation and better-informed intervention trials, which remains to be demonstrated.
+## Product assumptions and future boundaries
+
+The creator need, preferred workflow length, equipment mix, budget sensitivity, and language requirements in India require research. Availability of a suitable classifier and comparable capture behavior on the target device remain technical assumptions. Phone-based ambient ranking may be useful without establishing a complete recording-quality ranking; that distinction must survive usability testing.
+
+Meeting-room microphone placement, home-theatre listening/speaker placement, theatre-seat intelligence, and educational acoustic assessment would be later modes with separate data and validation requirements. Theatre-seat recommendations require venue-level or multi-position observations and spatial context, not one phone sample. None is an equal-priority MVP audience.
 
 [Repository overview](../README.md) · [Product concept](concept.md) · [Technical architecture](technical-architecture.md)

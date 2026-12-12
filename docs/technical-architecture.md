@@ -1,95 +1,116 @@
 # Proposed technical architecture
 
-**Status: Concept / Proposed.** Components and algorithms below are design proposals; none is implemented in this repository.
+**Status: Concept / Proposed.** No Android components, models, or acoustic algorithms are implemented in this repository.
 
-## Android structure and component interactions
+## Components and Android structure
 
-Kotlin and Jetpack Compose would provide the UI, with ViewModels exposing session state. Separate capture, analysis, inference, mapping, and policy components would keep device handling distinct from interpretation. Coroutines would move bounded processing off the UI thread; capture buffers would avoid unbounded audio retention.
+Kotlin and Jetpack Compose would provide setup selection, capture guidance, comparisons, and reports. ViewModels would expose session state; bounded coroutines and audio buffers would keep DSP and inference off the UI thread. Capture, spatial modeling, inference, adaptive policy, and recommendations would remain separate components.
 
 ```mermaid
 flowchart TD
-    Room["Room"] --> Sensors["Phone Sensors: microphone, camera, IMU"]
-    UI["Compose UI and session ViewModel"] --> Capture["Capture controller and capability checks"]
-    Sensors --> Capture
-    Capture --> DSP["Acoustic Processing: deterministic DSP and quality checks"]
-    Capture --> Map["Spatial model: manual plan or optional ARCore"]
-    DSP --> ML["AI Interpretation: on-device sound classifier"]
-    DSP --> Policy["Adaptive Measurement: rule-based selection"]
-    ML --> Policy
-    Map --> Policy
-    Policy --> Guide["Next location or repeat prompt"]
-    Guide --> UI
+    Goal["Recording purpose, equipment, budget, constraints"] --> UI["Compose UI and session ViewModel"]
+    Room["Creator recording space"] --> Sensors["Phone microphone, camera, IMU"]
+    Sensors --> Capture["Capture and capability controller"]
+    UI --> Capture
+    Capture --> DSP["DSP: FFT, features, quality checks"]
+    Capture --> Map["Spatial model: confirmed plan and candidate setups"]
+    DSP --> ML["ML: on-device sound classification"]
+    DSP --> Adaptive["Adaptive policy: uncertainty and next measurement"]
+    ML --> Adaptive
+    Map --> Adaptive
+    Goal --> Adaptive
+    Adaptive --> Prompt["Repeat or compare a candidate, with reason"]
+    Prompt --> UI
     UI --> Room
-    Policy --> Diagnosis["Spatial Diagnosis: evidence and uncertainty"]
-    Map --> Diagnosis
-    Diagnosis --> Recs["Recommendations: curated rules"]
-    Recs --> UI
-    Recs -.-> Explain["Optional generative explanation"]
-    DSP --> Store["Local room profiles and provenance"]
+    DSP --> Optimizer["Recording Position Optimizer: eligible evidence comparison"]
+    ML --> Optimizer
+    Map --> Optimizer
+    Goal --> Optimizer
+    Adaptive --> Optimizer
+    Optimizer --> Coach["AI Setup Coach: evidence rules and general guidance"]
+    Coach --> Report["Dashboard, alternatives, confidence, before and after"]
+    Report --> UI
+    Coach -.-> LLM["Optional LLM: approved findings into explanations"]
+    LLM -.-> Report
+    DSP --> Store["Local profiles, measurements, versions, provenance"]
     Map --> Store
-    Diagnosis --> Store
+    Report --> Store
 ```
 
-The overview [PNG](../assets/concept-diagram.png) presents the same investigation loop at product level. “AI Interpretation” is a classifier output; adaptive selection and recommendation rules need not themselves be ML.
+The [PNG workflow](../assets/concept-diagram.png) shows the same creator decision loop. Actual DSP measurements, ML inferences, deterministic selection, and optional generated wording have distinct responsibilities.
 
-## Sensor and hardware integration
+## Sensor integration and spatial model
 
-| Component | Proposed integration | Fallback or constraint |
+| Resource | Proposed use | Compatibility boundary |
 | --- | --- | --- |
-| Microphone | AudioRecord PCM capture; inspect routes and supported formats | Stop gracefully on permission denial or unavailable input |
-| Speaker | Optional AudioTrack excitation with explicit user control | Passive-only mode if unsuitable or unvalidated |
-| Camera | CameraX preview to assist room setup | Manual room outline and point selection |
-| AR | Optional ARCore poses tied to a room origin | Manual coordinates when unsupported or tracking is lost |
-| IMU | Orientation and movement flags; AR tracking input | No claim of accurate position from standalone inertial integration |
+| AudioRecord | Timestamped PCM and capture-route metadata | Runtime permission, supported formats, interrupted-capture handling |
+| AudioTrack | Optional controlled sweep playback | Stretch only; passive mode if unsupported or unsuitable |
+| CameraX | User-assisted scan, surface annotations, candidate selection | Manual map if unavailable; preview alone does not reconstruct a room |
+| ARCore, where supported | Pose-assisted mapping and optional overlays | Runtime capability/tracking checks; no required depth sensor |
+| IMU | Motion flags and orientation metadata | Standalone inertial integration is not reliable room positioning |
 
-Device, route, sample rate, orientation, and capture configuration would accompany every observation. CameraX preview alone would not reconstruct geometry. ARCore and Depth support would be checked at runtime; a dedicated depth sensor would not be assumed. ARCore's [Depth overview](https://developers.google.com/ar/develop/depth) documents its support constraints and use of available depth sensors.
+A 2D plan would store approximate boundaries, user-labeled visible surfaces, obstacles, and setup candidates with position uncertainty. Each candidate would include source/performer positions, phone/microphone position, orientation, and equipment constraints. The MVP would use user-confirmed geometry; automatic reconstruction and interpolated spatial fields would be stretch work. Appearance would not establish material properties or absorption coefficients.
 
-## Audio processing pipeline: deterministic DSP
+ARCore [Depth documentation](https://developers.google.com/ar/develop/depth) explains its use of motion and available depth sensors, with support constraints. Unsupported AR, tracking loss, or camera denial would return to manual positioning rather than invalidate passive audio use.
 
-1. Capture a timestamped PCM window and associate it with a user-marked or tracked location. Flag motion and tracking loss.
-2. Check clipping, dropouts, nonstationarity, and background conditions. Preserve the original signal for analysis; do not denoise away the noise being investigated.
-3. Apply documented windowing and FFT analysis; derive band energy, digital RMS level, and temporal variation. Filtering or weighting would be explicit and versioned.
-4. Aggregate repeat observations and retain dispersion, quality flags, and capture metadata. Compare only compatible configurations and conditions.
-5. Pass model-specific features to inference and valid observations to the adaptive policy.
+## Deterministic DSP and measurement boundaries
 
-Microphone frequency response and sensitivity vary with device, case, orientation, and audio route. A single reference-level offset could support a limited level calibration but would not correct frequency response. Frequency correction would require an appropriate reference and device/route-specific validation. Without that work, display relative digital measurements such as dBFS, not dB SPL or dBA.
+1. Capture PCM with device, route, sample rate, timestamps, position, orientation, and room conditions. Mark source and receiver separately.
+2. Flag clipping, dropouts, motion, unstable conditions, and uncertain positioning. Analyze the original recording rather than denoise away the condition being surveyed.
+3. Apply documented FFT windowing and filtering to derive spectra, band energy, digital RMS level, and temporal variation. Preserve units, processing versions, and repeat dispersion.
+4. Form compatible observation groups. A change of route, gain behavior, orientation, occupancy, or source configuration may require a fresh baseline.
+5. Send valid features to the optimizer and adaptive policy; send correctly preprocessed model inputs to ML.
 
-Automatic gain control (AGC), suppression, or other processing can distort relative comparisons and decay estimates. The capture controller would check unprocessed-input support, request a suitable source, and record known processing state. Uncertainty about vendor processing would remain a quality limitation. Android's [recording guidance](https://developer.android.com/media/platform/mediarecorder) describes unprocessed-source checks and fallback behavior; choosing a source does not establish acoustic calibration.
+| Quantity or conclusion | Evidence status and requirement |
+| --- | --- |
+| Digital level, spectra, temporal variation | **Measured**, within the device capture chain; not absolute sound pressure |
+| Relative ambient contrast across candidates | Measured inputs, **estimated** comparative conclusion; requires comparable repeated captures |
+| Sound category | **Estimated** by ML; not proof of source identity or direction |
+| Reverberation / early reflection indicators | **Estimated**, stretch only after validated excitation, timing, decay or impulse-response analysis |
+| Treatment outcome | **Simulated** if hypothetical; never presented as a measured benefit |
 
-Phone-speaker excitation is stretch work. Limited bandwidth, nonlinear distortion, direct speaker-to-microphone coupling, playback processing, and timing uncertainty complicate room-response extraction. Any pilot would need conservative playback, user consent and cancellation, repeatability checks, and a validated synchronization/deconvolution method. Unsupported frequency bands would be excluded. Reverberation-time estimates would require adequate decay range above the noise floor; professional-grade RT60 would not be promised.
+Uncalibrated levels would use dBFS, not dB SPL or dBA. A reference offset could support limited level calibration but would not correct frequency response. Device/route-specific frequency correction would need appropriate reference equipment and validation. Cases, handling, microphone obstruction, and orientation would remain relevant.
 
-## ML inference and optional generative AI
+AGC, suppression, and vendor processing can distort spatial comparisons and decay estimates. The controller would check unprocessed-source support, request an appropriate capture mode, and retain known processing state. Android's [recording guidance](https://developer.android.com/media/platform/mediarecorder) describes source checks and fallback behavior. Selecting a source does not prove calibration or eliminate all device uncertainty.
 
-A compact, appropriately licensed sound classifier compatible with LiteRT/TensorFlow Lite would consume its required waveform or log-mel features and return broad category scores. Features must match training preprocessing. Model selection, supported classes, licensing, phone-recorded validation data, and resource use remain open engineering decisions. LiteRT supports [on-device inference](https://developers.google.com/edge/litert/overview); this does not establish suitability of any particular acoustic model.
+Ambient capture alone cannot measure early reflections, RT60, intelligibility, or recording fidelity. Optional repeatable speech/instrument trials could provide creator comparisons, but source variability must be acknowledged and they would not become calibrated room-response measurements.
 
-An abstention rule would handle weak, conflicting, or unfamiliar input. Classifier scores would not be treated as calibrated certainty or proof of a physical source. Before a user-facing confidence claim, validation would assess class errors and calibration on representative rooms and devices.
+Controlled sweep analysis would be experimental stretch work: AudioTrack playback plus AudioRecord capture, validated synchronization and deconvolution, usable frequency bands, and adequate signal-to-noise and decay range. Phone-speaker bandwidth, distortion, direct coupling, and playback processing limit interpretation. Moving the phone changes both speaker and microphone geometry; comparisons would document that configuration and not attribute every response difference to receiver position. Known fixed-source trials would be needed to isolate that question. Playback would be conservative, user-controlled, and cancellable. No perfect or professional-grade RT60 is promised.
 
-Optional generative AI could turn approved structured findings into plain-language explanations. It would receive evidence identifiers, allowed recommendations, and uncertainty labels. It would not calculate measurements, select unsupported treatments, or override insufficient evidence. Local templates would cover the entire core experience. A future cloud option would require opt-in and send only necessary structured data, not raw audio by default.
+For methodological context, Room EQ Wizard documents [sweep measurements and timing references](https://www.roomeqwizard.com/help/help_en-GB/html/makingmeasurements.html) and [RT60 estimates from impulse-response decay](https://www.roomeqwizard.com/betahelp/help/html/graph_rt60.html). These are established analysis workflows, not evidence that EchoMap or an arbitrary phone can reproduce their results.
 
-## Adaptive measurement algorithm
+## ML and optional LLM
 
-The proposed MVP policy would maintain observations, quality flags, sampled locations, and unresolved questions. It would generate candidates: repeat a questionable sample, sample an uncovered listening area, or compare two locations relevant to a suspected pattern.
+A suitable licensed LiteRT/TensorFlow Lite-compatible classifier would infer broad sound categories from waveform or model-matched log-mel features. ML could support scene interpretation or pattern recognition only for validated tasks. It would not replace DSP calculations or infer absorption properties from arbitrary imagery. Model, classes, training-domain suitability, preprocessing, and resource use remain open decisions. LiteRT provides [on-device inference](https://developers.google.com/edge/litert/overview), not proof of acoustic-model accuracy.
 
-For each feasible candidate, a normalized heuristic score would balance:
+Scores would remain separate from calibrated probabilities. Unknown-input tests and abstention thresholds would prevent forced labels; validation would use representative phone recordings. Local rules and templates would combine classifier suggestions with actual measurements to provide AI-assisted coaching offline.
 
-**priority = quality-repair value + coverage value + hypothesis-separation value − user effort**
+An optional LLM would receive only approved findings, evidence IDs, constraints, allowed actions, and uncertainty. It could phrase explanations but would not calculate measurements, override abstention, or introduce treatments unsupported by the evidence rules. A future cloud explanation option would require opt-in and minimal structured data; the full core flow would work without a cloud API.
 
-Weights and quality gates would be tunable and versioned, with no claim that this score is a mathematically validated information-gain estimate. Hypothesis-separation value would reward comparisons expected to distinguish plausible explanations, such as persistent room-wide noise versus a local pattern. Poor positioning or incompatible capture settings would first trigger repair rather than encourage more unreliable samples.
+## Adaptive measurement policy
 
-The highest-priority safe, accessible candidate would become a prompt with its reason. After each observation, the policy would update the map, revise evidence, and rescore. A skipped location would be removed from candidates. It would stop when no useful candidate remains under configured criteria, the session budget is reached, or the user stops. Unresolved questions would remain visible; stopping would not imply a complete diagnosis.
+The session would maintain valid and rejected observations, coverage, repeat dispersion, unresolved questions, and the current candidate comparison. Proposed actions would include repeating a questionable capture, measuring an uncovered feasible setup, retesting a close competitor, or checking a user-confirmed environmental change.
 
-## Spatial diagnosis and recommendations
+**priority = quality-repair value + decision-uncertainty value + coverage value − user effort**
 
-The MVP would store points on a manually scaled 2D plan with approximate position uncertainty. Optional AR anchors would assist placement, with relocalization checks and manual correction. Sparse point data cannot identify a source direction or resolve the full room sound field. Interpolation would be stretch work and explicitly estimated.
+The MVP would use normalized, versioned heuristic weights, not a claim of validated information gain. Decision-uncertainty value would favor a measurement likely to clarify a tie or distinguish a persistent spatial pattern from changing background conditions. Capture compatibility gates would precede scoring. Purpose and user constraints would filter infeasible candidates rather than force physically unsupported conclusions.
 
-A deterministic evidence engine would combine spatial contrasts, repeatability, classifier suggestions, and user context. It would distinguish “higher recorded energy here” from “possible nearby noise contribution.” A curated recommendation table would attach a reversible action, rationale, assumptions, and reassessment step to each supported finding. It would abstain when evidence is insufficient.
+After each capture, the policy would update evidence, rerun comparison, and rescore actions. Each prompt would expose its reason. The policy would stop when eligible comparisons are sufficiently stable under configured repeat/dispersion criteria and no high-priority action remains, or when the user/session budget stops it. Thresholds require validation. It could explicitly conclude that evidence is insufficient; stopping would not certify an optimal room setup.
 
-What-if simulations would be separate from observations. For example, a later simplified absorption scenario would require declared room-volume and material assumptions and would show sensitivity to those assumptions, not a guaranteed treatment outcome.
+## Recording Position Optimizer and AI Setup Coach
 
-## Storage and offline-first operation
+The optimizer would compare only shared, eligible metrics and disclose missing ones. Purpose-specific weights would be explicit user-adjustable preferences, not scientifically established audio-quality scores. The passive MVP would rank ambient conditions and setup feasibility; reverberation and reflection criteria would remain **not assessed**. Differences within repeat dispersion would yield ties or inconclusive comparisons. No missing metric would receive an invented value.
 
-Room profiles would use a local Room database: geometry and coordinate system; observation features and units; timestamps and conditions; device/route and calibration metadata; quality flags; model/policy versions; and findings linked to evidence. Any retained audio would require explicit user choice and app-private storage, with deletion controls. Camera frames would not be retained by default.
+A recommendation would identify the supported choice among tested candidates and alternatives. Microphone distance and wall-clearance experiments would initially be general guidance informed by user-confirmed layout and equipment. Orientation advice would need matched trials, not inferred source direction. External microphone suitability would require the creator to validate with that microphone; phone surveys do not reproduce its polar pattern or recording chain.
 
-Bundled models, rules, and explanation templates would enable capture, analysis, guidance, diagnosis, and local review without a cloud API. Optional exports would retain evidence labels and provenance. Power, thermal load, latency, and battery use would need profiling on the intended demonstration device; no iQOO-specific hardware capability or performance is assumed.
+The coach would combine purpose, equipment, budget, measured features, and quality gates using curated rules. Every action would be labeled evidence-linked or general guidance and include rationale, assumptions, and a reassessment step. Optional purchases would respect budget without invented prices. Simulations would use separate assumed inputs and outputs; no physics-accurate treatment prediction is part of the MVP.
+
+## Persistence, reporting, and future modes
+
+A local Room database would retain goals, equipment, budget, geometry, candidate configurations, features/units, quality flags, source/receiver metadata, device/route/calibration state, model/policy versions, and evidence-linked findings. Before/after reports would require matched configurations and document changes and confounders. They would not assert causation from unmatched captures.
+
+Bundled models, comparison policies, rules, and templates would support offline capture through final report. Audio retention would be optional and explicit in app-private storage; camera frames would not be retained by default. Users could delete profiles. Latency, power, thermal load, and target iQOO compatibility would require device testing.
+
+Future meeting-room, home-theatre, theatre-seat, and educational modes could reuse evidence storage and mapping with distinct policies and validation. Theatre-seat ranking would require venue-level or multi-position data; one phone recording is insufficient. These extensions would not expand the creator MVP.
 
 [Repository overview](../README.md) · [Product concept](concept.md) · [Feasibility](feasibility.md)

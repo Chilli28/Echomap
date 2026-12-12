@@ -1,66 +1,76 @@
 # EchoMap — Adaptive Acoustic Intelligence
 
-**Understand a room. Find the next useful measurement. Improve how it sounds.**
+**Find a better place to record—with the room and budget you have.**
 
 > **Status: Concept / Proposed · iQOO mobile hackathon · Round 1 idea submission**  
-> This repository describes a proposed Android product. No application, trained model, measurement results, or validated performance is included.
+> This repository describes a proposed Android product. No application, trained model, acoustic results, or validated improvement is included.
 
-EchoMap would turn a smartphone into a guided acoustic investigation tool: observe indoor sound, associate observations with room locations, identify uncertainty, and recommend the next measurement before suggesting practical improvements.
+EchoMap is an **AI-powered recording-space optimization assistant for content creators**. It would compare candidate recording setups, guide the next useful measurement, and explain practical changes within the creator's equipment and budget constraints.
 
-## The problem
+## The creator problem
 
-A classroom may be difficult to hear in, a meeting room distracting, or a small studio uneven in sound. Users need to understand **where the issue occurs, what might explain it, and what to try next**. A reading at one location cannot explain the whole room; a colorful map alone cannot establish a cause.
+A creator can invest in a microphone, camera, and lighting yet still struggle with background noise, reflections, or inconsistent sound in a bedroom or home studio. Acoustic expertise and professional treatment may be inaccessible or expensive for the intended audience. EchoMap would help creators investigate their existing setup before spending more.
 
-## The proposed solution
+Primary users are **YouTubers, podcasters, Instagram and short-form video creators, voiceover artists, independent musicians, and home recording enthusiasts**. The Indian creator ecosystem is an important intended market. Local processing, user-entered budgets in INR, and no-purchase suggestions would support an accessible starting point. These are product choices, not claims about market size, adoption, or proven demand.
 
-EchoMap would combine microphone observations, a simplified room map, deterministic signal processing, and on-device sound classification. Its central feature, **Adaptive Acoustic Intelligence**, would guide an investigation rather than ask users to collect arbitrary readings.
+## The proposed experience
 
-![Proposed EchoMap workflow, including the adaptive feedback loop](assets/concept-diagram.png)
+**Choose a recording goal → scan and confirm the space → survey candidates → adapt measurements → compare positions → get setup coaching → review and remeasure.**
 
-For example, if repeatable noise appears stronger near a classroom window, EchoMap could ask for a comparison at an interior point under the same conditions. It would then update the evidence and suggest checking the window seal or moving a listening position. This is an illustrative workflow, not an observed result or proof of the source.
+![Proposed creator workflow with an adaptive measurement loop](assets/concept-diagram.png)
 
-## Proposed capabilities
-
-| Capability | Value to the user | Scope |
-| --- | --- | --- |
-| Guided capture and quality checks | Know when to hold still or repeat a sample | MVP |
-| Spatial observations | Compare sampled locations on a simple room plan | MVP |
-| On-device sound classification | Suggest broad categories such as speech or machinery-like noise | MVP, subject to model validation |
-| Adaptive measurement guidance | Choose a repeat or comparison that can resolve uncertainty | MVP, transparent scoring rules |
-| Evidence-linked recommendations | See the reason, uncertainty, and a practical next step | MVP |
-| AR positioning and controlled excitation | Explore richer positioning and room-response estimates | Stretch |
-| What-if scenarios and before/after comparison | Explore assumptions and evaluate an intervention | Stretch |
-
-All capabilities are proposed. The MVP is a future prototype scope, not current functionality.
-
-## What makes it different
-
-**Observe → assess confidence → choose a measurement → update the diagnosis.** EchoMap's proposed distinction is this closed loop: measurement selection and recommendations respond to the evidence already collected. Individual ingredients such as sound meters, classification, and spatial visualization are established techniques; no claim of unprecedented features is made.
-
-## Why a phone—and why AI?
-
-| Phone resource | Proposed role |
+| Proposed capability | What the creator would receive |
 | --- | --- |
-| Microphone | Capture ambient sound and, where suitable, test responses |
-| Speaker | Optional controlled excitation within validated device limits |
-| Camera | Help establish a simplified room layout using CameraX; optional ARCore positioning |
-| IMU | Detect motion and record orientation; assist AR tracking rather than supply reliable position alone |
-| Local compute and storage | Run DSP, compatible LiteRT/TensorFlow Lite inference, and retain room profiles offline |
+| Purpose-aware setup | Talking-head video, voiceover, podcast, singing, or instrument recording, plus equipment and budget constraints |
+| Simplified room representation | Camera-assisted, user-confirmed layout and a few feasible candidate setups; manual fallback |
+| Acoustic survey | Ambient spectra, digital levels, variation, and capture-quality indicators at candidate points |
+| Adaptive measurement | A reasoned prompt to repeat a poor sample or compare a setup that could resolve uncertainty |
+| **Recording Position Optimizer** | A comparison of tested positions, with reasons, alternatives, missing evidence, and confidence |
+| **AI Setup Coach** | Evidence-linked actions and separately labeled general placement guidance within budget |
+| Results and remeasurement | Recommended tested candidate when justified, alternatives, microphone suggestions, and matched before/after observations |
 
-DSP would calculate spectra, relative levels, and quality indicators. ML would infer sound categories; a deterministic policy would choose the next measurement. Optional generative AI could explain structured findings, but would neither measure acoustics nor invent diagnoses. Core operation would require no cloud API.
+All capabilities are proposed. The future MVP would focus on passive audio, simple mapping, on-device sound classification, transparent comparison rules, and a confidence-aware dashboard. AR overlays and controlled speaker sweeps would be stretch work.
 
-## Users, feasibility, and impact
+## Why this workflow is different
 
-Initial users would include teachers, meeting-room managers, and small studio operators. EchoMap aims to help them prioritize low-cost experiments—such as changing seating, checking a noise source, or trialing absorption—and decide when expert assessment is needed. These are expected benefits, not validated outcomes.
+**Purpose-aware recording optimization + adaptive measurements + spatial comparison + practical budget-conscious recommendations.**
 
-A focused prototype could demonstrate passive sampling, a manual room plan, a small validated classifier, and rule-based adaptive guidance. Kotlin and Jetpack Compose would support the Android experience. Phone microphone response, automatic gain control, ambient noise, and positioning uncertainty constrain conclusions. Uncalibrated levels would use digital units such as dBFS, not claimed sound pressure levels; professional-grade RT60 is outside the MVP.
+The proposed innovation is their integration into a decision loop: evidence changes what to measure next and which setup to try. The value is helping a creator make a recording decision rather than only interpreting a sound reading. Room measurement, classification, and placement advice are established ideas; this repository claims neither unprecedented individual features nor proven uniqueness of the combination.
 
-**EchoMap would be an exploratory aid, not a replacement for professional acoustic measurement equipment or a compliance instrument.**
+For example, a voiceover creator could compare a desk setup with an interior candidate. If noise varies between captures, EchoMap would request a matched repeat before ranking them. It might suggest checking a fan, then remeasuring. This is illustrative, not a measured result. A lower ambient reading alone would not prove fewer reflections or a better external-microphone recording.
 
-## Explore the proposal
+## Why mobile hardware and AI matter
 
-- [Product concept and user journey](docs/concept.md)
-- [Technical architecture, adaptive policy, and platform references](docs/technical-architecture.md)
-- [Feasibility, risks, and phased prototype plan](docs/feasibility.md)
+| Resource | Proposed role |
+| --- | --- |
+| Microphone | Real audio capture, spectra, relative digital levels, and quality checks |
+| Camera / CameraX | Help the user mark boundaries, visible surfaces, and recording candidates; no automatic material-property claim |
+| IMU / optional ARCore | Motion flags, orientation metadata, and supported tracking; manual positioning fallback |
+| Speaker / AudioTrack | Optional controlled excitation for validated exploratory response analysis |
+| On-device compute | DSP calculations and suitable LiteRT/TensorFlow Lite sound classification |
+| Local storage | Room profiles, equipment, evidence, comparison history, and budgets without a cloud API |
 
-Platform links in the architecture document support API feasibility only. They do not validate EchoMap's proposed acoustic accuracy or product benefits.
+DSP would calculate acoustic features; ML would suggest sound categories. An adaptive policy would select measurements, and an evidence engine would compare setups. An optional LLM could present approved findings in natural language. It would not measure acoustics or calculate unsupported quantities.
+
+## Feasibility and expected impact
+
+A credible prototype would compare a small number of creator setups with real passive capture, camera-assisted manual mapping, adaptive prompts, and curated coaching. It aims to help users try low-cost or no-purchase changes and avoid decisions based on unexplained scores. No user benefit or audio-quality gain has been demonstrated.
+
+| Judging criterion | Proposed case |
+| --- | --- |
+| Innovation · 25% | An integrated creator decision loop driven by evidence and uncertainty |
+| Mobile relevance · 25% | Meaningful audio, camera, motion, and local inference roles, with capability fallbacks |
+| Feasibility · 25% | Bounded passive MVP; advanced spatial and active analysis deferred |
+| Real-world impact · 25% | Practical setup decisions for creators working with constrained rooms and budgets |
+
+Phone response, automatic gain control, ambient changes, and positioning limit accuracy. Uncalibrated levels would use dBFS, not dB SPL or dBA. EchoMap would identify a supported choice among tested candidates, not certify the globally best position. It would not replace professional acoustic equipment.
+
+Meeting rooms, home theatres, theatre-seat intelligence, and educational spaces are **future extensions**, outside the primary creator MVP.
+
+## Supporting documentation
+
+- [Product concept, creator journey, and future modes](docs/concept.md)
+- [Architecture, measurement boundaries, and platform references](docs/technical-architecture.md)
+- [MVP, validation gates, and unresolved risks](docs/feasibility.md)
+
+Evidence labels throughout: **Measured** = recording-derived quantity; **Estimated** = inference or approximation; **Simulated** = hypothetical outcome under stated assumptions. Platform references establish API capabilities, not EchoMap accuracy.
