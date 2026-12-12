@@ -11,6 +11,8 @@ EchoMap is an **AI-powered recording-space optimization assistant for content cr
 
 A creator can invest in a microphone, camera, and lighting yet still struggle with background noise, reflections, or inconsistent sound in a bedroom or home studio. Acoustic expertise and professional treatment may be inaccessible or expensive for the intended audience. EchoMap would help creators investigate their existing setup before spending more.
 
+Although creators remain EchoMap's primary audience, its acoustic comparison capabilities could also support educational environments by helping educators assess differences between classroom listening positions and explore practical ways to improve speech clarity.
+
 Primary users are **YouTubers, podcasters, Instagram and short-form video creators, voiceover artists, independent musicians, and home recording enthusiasts**. The Indian creator ecosystem is an important intended market. Local processing, user-entered budgets in INR, and no-purchase suggestions would support an accessible starting point. These are product choices, not claims about market size, adoption, or proven demand.
 
 ## The proposed experience
@@ -60,7 +62,7 @@ A credible prototype would compare a small number of creator setups with real pa
 
 Phone response, automatic gain control, ambient changes, and positioning limit accuracy. Uncalibrated levels would use dBFS, not dB SPL or dBA. EchoMap would identify a supported choice among tested candidates, not certify the globally best position. It would not replace professional acoustic equipment.
 
-Meeting rooms, home theatres, theatre-seat intelligence, and educational spaces are **future extensions**, outside the primary creator MVP.
+Educational spaces are a secondary application of EchoMap's acoustic analysis, potentially supporting classroom listening-position comparisons and practical speech-clarity improvements. This would be an extension alongside the creator-focused MVP, not a change in its primary audience. Meeting rooms, home theatres, and theatre-seat intelligence remain future extensions.
 
 ## Supporting documentation
 
